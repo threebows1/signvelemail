@@ -2855,7 +2855,12 @@ function buildSignatureBody() {
       if (dims && dims.w > 0 && dims.h > 0) {
         let w = Math.round(hh * dims.w / dims.h), h = hh;
         if (w > mw) { w = mw; h = Math.round(mw * dims.h / dims.w); }
-        return `<img src="${esc(src)}" width="${w}" height="${h}" style="display:block;width:${w}px;height:${h}px;max-width:${w}px;border:0;" alt="${esc(pCompany)} logo">`;
+        // The wrapper holds the width when the image cannot. New Outlook sends
+        // images with max-width:100% added, and an image sized in percent
+        // counts as zero wide in a table cell — so beside a width:100% cell
+        // the logo shrank to nothing in Apple Mail and the contacts moved
+        // over into its place. A box with a fixed width keeps its width.
+        return `<div style="display:inline-block;width:${w}px;min-width:${w}px;vertical-align:top;"><img src="${esc(src)}" width="${w}" height="${h}" style="display:block;width:${w}px;height:${h}px;max-width:${w}px;border:0;" alt="${esc(pCompany)} logo"></div>`;
       }
       return `<img src="${esc(src)}" height="${hh}" style="display:block;height:auto;max-height:${hh}px;width:auto;max-width:${mw}px;" alt="${esc(pCompany)} logo">`;
     }
@@ -3740,6 +3745,7 @@ function buildSignatureBody() {
     // nothing, which is how it vanished in Apple Mail on a message sent from
     // Windows. Unmeasured, the cell is left to size itself.
     const logoCellW = (logoHTML.match(/<img[^>]* width="(\d+)"/) || [])[1];
+    const logoCellMin = logoCellW ? `min-width:${logoCellW}px;` : '';
     return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="${corpW}" style="width:${corpW}px;max-width:100%;text-align:${al};"><tbody>
       <tr><td style="padding-bottom:${sp};">
         <p style="${nameStyle}">${eName}</p>
@@ -3750,7 +3756,7 @@ function buildSignatureBody() {
       ${S.dividerEnabled ? `<tr><td style="padding-bottom:${sp};">${rule}</td></tr>` : ''}
       <tr><td>
         <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%"><tbody><tr>
-          ${logoHTML ? `<td valign="${lv}"${logoCellW ? ` width="${logoCellW}"` : ''} style="vertical-align:${lv};${logoCellW ? `width:${logoCellW}px;` : ''}padding-right:28px;white-space:nowrap;">${logoHTML}</td>` : ''}
+          ${logoHTML ? `<td valign="${lv}"${logoCellW ? ` width="${logoCellW}"` : ''} style="vertical-align:${lv};${logoCellW ? `width:${logoCellW}px;` : ''}${logoCellMin}padding-right:28px;white-space:nowrap;">${logoHTML}</td>` : ''}
           <td style="vertical-align:middle;width:100%;">${contactHTML}</td>
         </tr></tbody></table>
       </td></tr>

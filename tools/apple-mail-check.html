@@ -36,7 +36,18 @@ S.logoDims = {url: S.logoUrl, w: 400, h: 163};
 ['', 'classic'].forEach(t => {
   const x = withExportTarget(t, generateSignaturePreview);
   const where = t || 'standard';
-  if (!/<td valign="[a-z]+" width="98" [^>]*width:98px;[^>]*white-space:nowrap;[^>]*><img src="https:\/\/example\.com\/wide-logo\.png"/.test(x)) F.push(where + ': the logo cell is not held to the logo\'s own width');
+  if (!/<td valign="[a-z]+" width="98" [^>]*width:98px;min-width:98px;[^>]*><div [^>]*width:98px;min-width:98px;[^>]*><img src="https:\/\/example\.com\/wide-logo\.png"/.test(x)) F.push(where + ': the logo cell is not held to the logo\'s own width');
+  // New Outlook adds max-width:100% to every image it sends. Laid out the way
+  // Apple Mail lays it out, the logo has to keep its width regardless.
+  const box = document.createElement('div');
+  box.style.cssText = 'position:absolute;left:0;top:0;width:900px';
+  box.innerHTML = x;
+  box.querySelectorAll('img').forEach(i => { i.style.maxWidth = '100%'; });
+  document.body.appendChild(box);
+  const logo = box.querySelector('img[src*="wide-logo"]');
+  const shown = logo ? Math.round(logo.getBoundingClientRect().width) : -1;
+  box.remove();
+  if (shown < 90) F.push(where + ': with New Outlook\'s max-width:100% the logo is drawn ' + shown + 'px wide');
   if (/width="1"[^>]*><img src="https:\/\/example\.com\/wide-logo/.test(x)) F.push(where + ': the logo cell asks for 1px, which a client may honour and shrink the logo to nothing');
   ['+971 54 000 0000', 'pa@example.com'].forEach(v => {
     const i = x.indexOf(v), td = x.lastIndexOf('<td', i);
