@@ -582,3 +582,5 @@ body{margin:0}
 .contact-card .eyebrow{margin:0}
 .contact-mail{font-size:clamp(24px,4vw,34px);font-weight:800;letter-spacing:-.02em;color:var(--ink);text-decoration:none}
 .contact-mail:hover{color:var(--accent)}
+.footer-links .footer-social{display:inline-flex;align-items:center;color:var(--muted)}
+.footer-links .footer-social:hover{color:#E60023}

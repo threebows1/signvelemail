@@ -1143,3 +1143,6 @@ body{margin:0}
    then the purple ring, so the ring never sits on the text. */
 .ba-stage[data-focus="tables"] .ba-sig,.ba-stage[data-focus="fallback"] .ba-sig{border-color:var(--primary);box-shadow:0 0 0 4px rgba(91,46,255,.18);border-radius:14px}
 .ba-stage[data-focus="hosted"] [data-part~="hosted"],.ba-stage[data-focus="corners"] [data-part~="corners"]{box-shadow:0 0 0 3px #fff,0 0 0 6px rgba(91,46,255,.45)}
+.footer-socials{display:flex;gap:12px;margin-top:18px}
+.footer-social{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;background:#2A2740;color:#C9C5DA;text-decoration:none;transition:background .15s,color .15s}
+.footer-social:hover{background:#E60023;color:#fff}
